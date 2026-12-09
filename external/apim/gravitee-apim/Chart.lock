@@ -1,6 +1,6 @@
 dependencies:
 - name: apim3
   repository: https://helm.gravitee.io
-  version: 4.14.5
-digest: sha256:79f738e9266c30faf1b4c425f82032d1d54b6d8b4b5507bfeb6916c9d544526f
-generated: "2026-12-08T08:02:46.477248174Z"
+  version: 4.14.6
+digest: sha256:62f34ef2c84ce719c3e3b5a347e884b63cccfbbb6214d571e12810f223b9a16a
+generated: "2026-12-09T08:02:22.574954758Z"
