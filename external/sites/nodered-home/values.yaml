@@ -1,92 +1,92 @@
-controllers:
-  main:
-    type: deployment
-    revisionHistoryLimit: 3
-    replicas: 1
-    containers:
-      main:
-        probes:
-          liveness:
-            spec:
-              initialDelaySeconds: 0
-              timeoutSeconds: 1
-              failureThreshold: 3
-              periodSeconds: 10
-            type: TCP
-            custom: false
-            enabled: true
-          startup:
-            spec:
-              initialDelaySeconds: 0
-              timeoutSeconds: 1
-              failureThreshold: 30
-              periodSeconds: 5
-            type: TCP
-            custom: false
-            enabled: true
-          readiness:
-            spec:
-              initialDelaySeconds: 0
-              timeoutSeconds: 1
-              failureThreshold: 3
-              periodSeconds: 10
-            type: TCP
-            custom: false
-            enabled: true
-        resources:
-          requests:
-            cpu: 5m
-        image:
-          pullPolicy: IfNotPresent
-          tag: 5.0.10
-          repository: nodered/node-red
-        env:
-          NODE_RED_ENABLE_PROJECTS: 
-          FLOWS: flows.json
-          NODE_RED_ENABLE_SAFE_MODE: 
-          NODE_OPTIONS: 
-          TZ: America/New_York
-        strategy:
-          type: Recreate
-    enabled: true
-    strategy: Recreate
-service:
-  main:
-    primary: true
-    type: ClusterIP
-    ports:
-      http:
-        primary: true
-        port: 1880
-        enabled: true
-    controller: main
 route:
   main:
     parentRefs:
-    - kind: Gateway
-      namespace: envoy-gateway-system
-      group: gateway.networking.k8s.io
+    - group: gateway.networking.k8s.io
+      kind: Gateway
       name: main
-    kind: HTTPRoute
-    hostnames:
-    - nodered.mattgerega.net
-    enabled: true
+      namespace: envoy-gateway-system
     rules:
-    - backendRefs:
-      - weight: 1
-        identifier: main
-        kind: Service
-        group: ""
-        port: 1880
-      matches:
+    - matches:
       - path:
           type: PathPrefix
           value: /
+      backendRefs:
+      - identifier: main
+        kind: Service
+        group: ""
+        port: 1880
+        weight: 1
+    enabled: true
+    kind: HTTPRoute
+    hostnames:
+    - nodered.mattgerega.net
+service:
+  main:
+    type: ClusterIP
+    ports:
+      http:
+        port: 1880
+        enabled: true
+        primary: true
+    controller: main
+    primary: true
 persistence:
   data:
-    type: persistentVolumeClaim
-    size: 2Gi
-    accessMode: ReadWriteMany
     enabled: true
+    accessMode: ReadWriteMany
+    type: persistentVolumeClaim
     storageClass: nfs-client
+    size: 2Gi
+controllers:
+  main:
+    enabled: true
+    revisionHistoryLimit: 3
+    containers:
+      main:
+        image:
+          repository: nodered/node-red
+          pullPolicy: IfNotPresent
+          tag: 5.0.11
+        probes:
+          readiness:
+            type: TCP
+            enabled: true
+            spec:
+              periodSeconds: 10
+              initialDelaySeconds: 0
+              failureThreshold: 3
+              timeoutSeconds: 1
+            custom: false
+          liveness:
+            type: TCP
+            enabled: true
+            spec:
+              periodSeconds: 10
+              initialDelaySeconds: 0
+              failureThreshold: 3
+              timeoutSeconds: 1
+            custom: false
+          startup:
+            type: TCP
+            enabled: true
+            spec:
+              periodSeconds: 5
+              initialDelaySeconds: 0
+              failureThreshold: 30
+              timeoutSeconds: 1
+            custom: false
+        env:
+          NODE_RED_ENABLE_PROJECTS: 
+          NODE_OPTIONS: 
+          FLOWS: flows.json
+          TZ: America/New_York
+          NODE_RED_ENABLE_SAFE_MODE: 
+        strategy:
+          type: Recreate
+        resources:
+          requests:
+            cpu: 5m
+    replicas: 1
+    type: deployment
+    strategy: Recreate
 
