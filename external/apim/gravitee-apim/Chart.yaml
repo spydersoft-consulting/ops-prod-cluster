@@ -1,11 +1,11 @@
-type: application
-appVersion: 3.18.10
-apiVersion: v2
 name: gravitee-apim
+apiVersion: v2
+version: 4.14.15
+appVersion: 3.18.10
+type: application
 dependencies:
-- version: 4.14.13
-  name: apim3
+- version: 4.14.15
   repository: https://helm.gravitee.io
-version: 4.14.13
+  name: apim3
 
 
