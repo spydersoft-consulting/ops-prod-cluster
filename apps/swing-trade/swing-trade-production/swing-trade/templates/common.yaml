@@ -3,31 +3,6 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: swing-trade-app-api
-  labels:
-    app.kubernetes.io/instance: swing-trade-app
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/name: swing-trade-app
-    app.kubernetes.io/version: 1.1.0
-    helm.sh/chart: swing-trade-1.1.0
-  namespace: swing-trade-production
-data:
-  MarketData__Providers__0: alpaca
-  Mcp__AllowedHosts__0: swingtrade-mcp.mattgerega.com
-  Mcp__EnableAddNote: "true"
-  Mcp__EnableJournalWrites: "true"
-  Mcp__EnableTradeLifecycle: "true"
-  Mcp__EnableWatchlistManagement: "true"
-  Mcp__PublicUrl: https://swingtrade-mcp.mattgerega.com/mcp
-  Telemetry__ActivitySourceName: SwingTrade.Api.Activity
-  Telemetry__MeterName: SwingTrade.Api.Meter
-  Telemetry__ServiceName: SwingTrade.Api
-
----
-# Source: swing-trade/templates/common.yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
   name: swing-trade-app-common
   labels:
     app.kubernetes.io/instance: swing-trade-app
@@ -60,6 +35,32 @@ data:
   Telemetry__ActivitySourceName: SwingTrade.Web.Activity
   Telemetry__MeterName: SwingTrade.Web.Meter
   Telemetry__ServiceName: SwingTrade.Web
+
+---
+# Source: swing-trade/templates/common.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: swing-trade-app-api
+  labels:
+    app.kubernetes.io/instance: swing-trade-app
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: swing-trade-app
+    app.kubernetes.io/version: 1.1.0
+    helm.sh/chart: swing-trade-1.1.0
+  namespace: swing-trade-production
+data:
+  MarketData__Providers__0: alpaca
+  Mcp__AllowedHosts__0: swingtrade-mcp.mattgerega.com
+  Mcp__EnableAddNote: "true"
+  Mcp__EnableHoldings: "true"
+  Mcp__EnableJournalWrites: "true"
+  Mcp__EnableTradeLifecycle: "true"
+  Mcp__EnableWatchlistManagement: "true"
+  Mcp__PublicUrl: https://swingtrade-mcp.mattgerega.com/mcp
+  Telemetry__ActivitySourceName: SwingTrade.Api.Activity
+  Telemetry__MeterName: SwingTrade.Api.Meter
+  Telemetry__ServiceName: SwingTrade.Api
 
 
 
@@ -149,7 +150,7 @@ spec:
   template:
     metadata:
       annotations: 
-        checksum/configMaps: 8fe4b1d5165bd015f57cd3ae2e647ac3f10aa08b088ebd1490782d7c4dac2683
+        checksum/configMaps: c4779f343ea69dab7a3f7021f94c4e1e2c043ce9c641fc29d093ea40e8836548
       labels: 
         app.kubernetes.io/controller: api
         app.kubernetes.io/instance: swing-trade-app
@@ -229,7 +230,7 @@ spec:
   template:
     metadata:
       annotations: 
-        checksum/configMaps: 8fe4b1d5165bd015f57cd3ae2e647ac3f10aa08b088ebd1490782d7c4dac2683
+        checksum/configMaps: c4779f343ea69dab7a3f7021f94c4e1e2c043ce9c641fc29d093ea40e8836548
       labels: 
         app.kubernetes.io/controller: web
         app.kubernetes.io/instance: swing-trade-app
