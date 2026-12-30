@@ -44,3 +44,4 @@ spec:
     remoteRef:
       key: secrets-k8/swing-trade/production/mcp
       property: owner_subject
+
