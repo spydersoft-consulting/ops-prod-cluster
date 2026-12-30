@@ -127,82 +127,6 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: swing-trade-app-web
-  labels:
-    app.kubernetes.io/controller: web
-    app.kubernetes.io/instance: swing-trade-app
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/name: swing-trade-app
-    app.kubernetes.io/version: 1.1.0
-    helm.sh/chart: swing-trade-1.1.0
-  namespace: swing-trade-production
-spec:
-  revisionHistoryLimit: 1
-  replicas: 1
-  strategy:
-    type: Recreate
-  selector:
-    matchLabels:
-      app.kubernetes.io/controller: web
-      app.kubernetes.io/name: swing-trade-app
-      app.kubernetes.io/instance: swing-trade-app
-  template:
-    metadata:
-      annotations: 
-        checksum/configMaps: 8fe4b1d5165bd015f57cd3ae2e647ac3f10aa08b088ebd1490782d7c4dac2683
-      labels: 
-        app.kubernetes.io/controller: web
-        app.kubernetes.io/instance: swing-trade-app
-        app.kubernetes.io/name: swing-trade-app
-    spec: 
-      enableServiceLinks: false
-      serviceAccountName: default
-      automountServiceAccountToken: true
-      hostIPC: false
-      hostNetwork: false
-      hostPID: false
-      dnsPolicy: ClusterFirst
-      imagePullSecrets: 
-        - name: cr-spydersoft-github
-      containers: 
-        - env:
-          - name: OidcProxySettings__ReverseProxy__Clusters__swingTradeApi__Destinations__destination1__Address
-            value: http://swing-trade-app-api/
-          envFrom:
-          - secretRef:
-              name: web-secrets
-          - configMapRef:
-              name: swing-trade-app-common
-          - configMapRef:
-              name: swing-trade-app-web
-          image: ghcr.io/spydersoft-consulting/swing-trade-web:1.1.0
-          imagePullPolicy: IfNotPresent
-          livenessProbe:
-            failureThreshold: 3
-            httpGet:
-              path: /livez
-              port: 8080
-            initialDelaySeconds: 0
-            periodSeconds: 10
-            timeoutSeconds: 1
-          name: main
-          readinessProbe:
-            failureThreshold: 3
-            httpGet:
-              path: /readyz
-              port: 8080
-            initialDelaySeconds: 0
-            periodSeconds: 10
-            timeoutSeconds: 1
-          resources:
-            requests:
-              cpu: 5m
-
----
-# Source: swing-trade/templates/common.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
   name: swing-trade-app-api
   labels:
     app.kubernetes.io/controller: api
@@ -278,6 +202,82 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 1
 
+---
+# Source: swing-trade/templates/common.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: swing-trade-app-web
+  labels:
+    app.kubernetes.io/controller: web
+    app.kubernetes.io/instance: swing-trade-app
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: swing-trade-app
+    app.kubernetes.io/version: 1.1.0
+    helm.sh/chart: swing-trade-1.1.0
+  namespace: swing-trade-production
+spec:
+  revisionHistoryLimit: 1
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: web
+      app.kubernetes.io/name: swing-trade-app
+      app.kubernetes.io/instance: swing-trade-app
+  template:
+    metadata:
+      annotations: 
+        checksum/configMaps: 8fe4b1d5165bd015f57cd3ae2e647ac3f10aa08b088ebd1490782d7c4dac2683
+      labels: 
+        app.kubernetes.io/controller: web
+        app.kubernetes.io/instance: swing-trade-app
+        app.kubernetes.io/name: swing-trade-app
+    spec: 
+      enableServiceLinks: false
+      serviceAccountName: default
+      automountServiceAccountToken: true
+      hostIPC: false
+      hostNetwork: false
+      hostPID: false
+      dnsPolicy: ClusterFirst
+      imagePullSecrets: 
+        - name: cr-spydersoft-github
+      containers: 
+        - env:
+          - name: OidcProxySettings__ReverseProxy__Clusters__swingTradeApi__Destinations__destination1__Address
+            value: http://swing-trade-app-api/
+          envFrom:
+          - secretRef:
+              name: web-secrets
+          - configMapRef:
+              name: swing-trade-app-common
+          - configMapRef:
+              name: swing-trade-app-web
+          image: ghcr.io/spydersoft-consulting/swing-trade-web:1.1.0
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /livez
+              port: 8080
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+          name: main
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+          resources:
+            requests:
+              cpu: 5m
+
 
   
 
@@ -317,6 +317,43 @@ spec:
         - path:
             type: PathPrefix
             value: /.well-known/oauth-protected-resource
+
+  
+
+---
+# Source: swing-trade/templates/common.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: swing-trade-app-api-rest
+  labels:
+    app.kubernetes.io/instance: swing-trade-app
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: swing-trade-app
+    app.kubernetes.io/version: 1.1.0
+    helm.sh/chart: swing-trade-1.1.0
+  namespace: swing-trade-production
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: main
+      namespace: envoy-gateway-system
+  hostnames:
+    - "swingtrade-api.mattgerega.com"
+  rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: swing-trade-app-api
+        namespace: swing-trade-production
+        port: 80
+        weight: 1
+      matches:
+        - method: GET
+          path:
+            type: PathPrefix
+            value: /api/v1
 
   
 
